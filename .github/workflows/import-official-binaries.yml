@@ -1,0 +1,31 @@
+name: Import official binary assets
+on:
+  push:
+    branches: [sync-official-c4595fb]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sync-official-c4595fb
+      - name: Fetch official binary assets
+        run: |
+          set -euo pipefail
+          BASE=https://raw.githubusercontent.com/byJoey/cfnew-panel/c4595fb212dadc577f8756b955d0b2af1786f9c0
+          mkdir -p src docs
+          curl -fsSL "$BASE/src/geist.woff2" -o src/geist.woff2
+          curl -fsSL "$BASE/src/geist-mono.woff2" -o src/geist-mono.woff2
+          curl -fsSL "$BASE/docs/console-dark.jpg" -o docs/console-dark.jpg
+          curl -fsSL "$BASE/docs/console-light.jpg" -o docs/console-light.jpg
+          git add src/geist.woff2 src/geist-mono.woff2 docs/console-dark.jpg docs/console-light.jpg
+          if git diff --cached --quiet; then
+            echo 'binaries already present'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Add official Geist fonts and docs screenshots from c4595fb"
+          git push
